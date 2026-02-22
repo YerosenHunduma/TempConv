@@ -1,0 +1,58 @@
+# ── Envoy Proxy Deployment ───────────────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: envoy
+  namespace: tempconv
+  labels:
+    app: envoy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: envoy
+  template:
+    metadata:
+      labels:
+        app: envoy
+    spec:
+      containers:
+        - name: envoy
+          image: REGISTRY/tempconv-envoy:latest   # replaced by deploy script
+          ports:
+            - containerPort: 8080
+            - containerPort: 9901
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 9901
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /ready
+              port: 9901
+            initialDelaySeconds: 10
+            periodSeconds: 20
+---
+# ── Envoy LoadBalancer Service (external gRPC-web endpoint) ──────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: envoy
+  namespace: tempconv
+spec:
+  selector:
+    app: envoy
+  ports:
+    - name: grpc-web
+      port: 8080
+      targetPort: 8080
+  type: LoadBalancer

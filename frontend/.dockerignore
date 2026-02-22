@@ -1,0 +1,8 @@
+# Avoid copying local build/cache into image; Flutter builds fresh in Docker
+build/
+.dart_tool/
+*.iml
+.git
+.gitignore
+*.md
+README

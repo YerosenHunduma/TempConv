@@ -1,0 +1,22 @@
+# Local Google Cloud SDK (install separately, not part of repo)
+google-cloud-sdk/
+google-cloud-cli-*.tar.gz
+
+# IDE / editor
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env / secrets (if you add any)
+.env
+.env.local
+*.pem
+
+# Temp
+*.log
+*.tmp
+*~

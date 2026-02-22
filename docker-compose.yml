@@ -1,0 +1,52 @@
+services:
+  # ── Go gRPC backend ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: tempconv-backend:local
+    container_name: tempconv-backend
+    restart: unless-stopped
+    networks:
+      - tempconv-net
+    # Not exposed externally — only Envoy reaches it
+    expose:
+      - "50051"
+
+  # ── Envoy gRPC-web proxy ─────────────────────────────────────────────
+  envoy:
+    build:
+      context: ./envoy
+      dockerfile: Dockerfile
+    image: tempconv-envoy:local
+    container_name: tempconv-envoy
+    restart: unless-stopped
+    networks:
+      - tempconv-net
+    ports:
+      - "8080:8080" # gRPC-web endpoint for the browser / k6
+      - "9901:9901" # Envoy admin UI
+    depends_on:
+      - backend
+
+  # ── Flutter web frontend ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Point to Envoy on the host machine for local browser access
+        ENVOY_HOST: "http://localhost:8080"
+    image: tempconv-frontend:local
+    container_name: tempconv-frontend
+    restart: unless-stopped
+    networks:
+      - tempconv-net
+    ports:
+      - "8090:80"
+    depends_on:
+      - envoy
+
+networks:
+  tempconv-net:
+    driver: bridge
